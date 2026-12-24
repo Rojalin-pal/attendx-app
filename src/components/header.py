@@ -48,13 +48,13 @@ def header_dashboard():
     )
 
     st.markdown(f"""
-        <div style="display:flex; align-items:center; justify-content:flex-start; gap:14px;">
+        <div style="display:flex; align-items:center; justify-content:flex-start; gap:14px; white-space:nowrap;">
             {logo_img}
             <div>
-                <h1 style="margin:0; font-family:'Sniglet', system-ui, sans-serif; font-weight:800; font-size:1.95rem; line-height:1.05; color:#1F1A17;">
+                <div style="margin:0; font-family:'Sniglet', system-ui, sans-serif; font-weight:800; font-size:1.95rem; line-height:1.05; color:#1F1A17; white-space:nowrap;">
                     AttendX
-                </h1>
-                <p style="margin:0; font-family:'Plus Jakarta Sans', sans-serif; font-size:0.78rem; font-weight:500; color:#6B5F55;">
+                </div>
+                <p style="margin:2px 0 0; font-family:'Plus Jakarta Sans', sans-serif; font-size:0.78rem; font-weight:500; color:#6B5F55; white-space:nowrap;">
                     Smart Attendance Portal
                 </p>
             </div>

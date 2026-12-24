@@ -241,14 +241,39 @@ def style_base_layout():
                 color: var(--ink) !important;
             }
 
-            /* Form inputs & selectboxes */
+            /* Form inputs, labels & selectboxes (force warm light palette even in OS dark mode) */
+            label,
+            label p,
+            div[data-testid="stWidgetLabel"],
+            div[data-testid="stWidgetLabel"] p {
+                color: var(--ink) !important;
+                font-weight: 500 !important;
+            }
+
+            div[data-baseweb="input"],
+            div[data-baseweb="base-input"],
             div[data-baseweb="input"] > div,
             div[data-baseweb="select"] > div,
             textarea {
                 background-color: var(--paper) !important;
-                border-color: rgba(31, 26, 23, 0.16) !important;
+                border-color: rgba(31, 26, 23, 0.18) !important;
                 border-radius: 10px !important;
                 color: var(--ink) !important;
+            }
+
+            div[data-baseweb="input"] input,
+            div[data-baseweb="base-input"] input,
+            textarea {
+                background-color: var(--paper) !important;
+                color: var(--ink) !important;
+                caret-color: var(--accent) !important;
+                -webkit-text-fill-color: var(--ink) !important;
+            }
+
+            div[data-baseweb="input"] input::placeholder,
+            textarea::placeholder {
+                color: #8C7F74 !important;
+                -webkit-text-fill-color: #8C7F74 !important;
             }
 
             div[data-baseweb="input"] > div:focus-within,
