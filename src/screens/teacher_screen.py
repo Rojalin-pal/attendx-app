@@ -244,45 +244,75 @@ def teacher_tab_attendance_records():
     records = get_attendance_for_teacher(teacher_id)
 
     if not records:
+        st.info("No attendance records yet. Take attendance to view and download CSV reports.")
         return
-    
+
     data = []
 
     for r in records:
         ts = r.get('timestamp')
+        student_info = r.get('students') or {}
+        is_present = bool(r.get('is_present', False))
 
         data.append({
             "ts_group": ts.split(".")[0] if ts else None,
-            "Time": datetime.fromisoformat(ts).strftime("%Y-%m-%d %I:%M %p") if ts else "N'A",
+            "Time": datetime.fromisoformat(ts).strftime("%Y-%m-%d %I:%M %p") if ts else "N/A",
             "Subject": r['subjects']['name'],
-            "Subject Code":r['subjects']['subject_code'],
-            "is_present": bool(r.get('is_present', False))
+            "Subject Code": r['subjects']['subject_code'],
+            "Student ID": r.get('student_id'),
+            "Student Name": student_info.get('name', 'Unknown'),
+            "Status": "Present" if is_present else "Absent",
+            "is_present": is_present
         })
 
-
     df = pd.DataFrame(data)
-
-
 
     summary = (
         df.groupby(['ts_group', 'Time', 'Subject', 'Subject Code'])
         .agg(
-            Present_Count = ('is_present', 'sum'),
-            Total_Count =('is_present', 'count')
+            Present_Count=('is_present', 'sum'),
+            Total_Count=('is_present', 'count')
         ).reset_index()
-
+        .sort_values(by='ts_group', ascending=False)
     )
 
     summary['Attendance Stats'] = (
-        "✅ " + summary['Present_Count'].astype(str) + " /"
+        "✅ " + summary['Present_Count'].astype(str) + " / "
         + summary['Total_Count'].astype(str) + ' Students'
     )
 
-    display_df = ( summary.sort_values(by='ts_group' ,ascending=False)
-                  [['Time', 'Subject', 'Subject Code', 'Attendance Stats']]
-                  )
-    
+    display_df = summary[['Time', 'Subject', 'Subject Code', 'Attendance Stats']]
     st.dataframe(display_df, width='stretch', hide_index=True)
+
+    # CSV exports (clean numeric columns for Excel / Google Sheets)
+    summary_export = summary[['Time', 'Subject', 'Subject Code', 'Present_Count', 'Total_Count']].copy()
+    summary_export.columns = ['Time', 'Subject', 'Subject Code', 'Present', 'Total']
+    summary_export['Attendance %'] = (summary_export['Present'] / summary_export['Total'] * 100).round(1)
+
+    detailed_export = (
+        df.sort_values(by=['ts_group', 'Student Name'], ascending=[False, True])
+        [['Time', 'Subject', 'Subject Code', 'Student ID', 'Student Name', 'Status']]
+    )
+
+    dl1, dl2 = st.columns(2)
+    with dl1:
+        st.download_button(
+            label="Download Summary CSV",
+            data=summary_export.to_csv(index=False).encode("utf-8"),
+            file_name="attendx_attendance_summary.csv",
+            mime="text/csv",
+            icon=":material/download:",
+            width="stretch",
+        )
+    with dl2:
+        st.download_button(
+            label="Download Detailed CSV",
+            data=detailed_export.to_csv(index=False).encode("utf-8"),
+            file_name="attendx_attendance_detailed.csv",
+            mime="text/csv",
+            icon=":material/table_view:",
+            width="stretch",
+        )
 
 
 def login_teacher(username, password):
